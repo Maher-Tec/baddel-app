@@ -423,7 +423,11 @@ class DashboardController extends ChangeNotifier {
       final direction = hasArabic
           ? LayoutDirection.arabicToUs
           : LayoutDirection.usToArabic;
-      final replacement = KeyboardLayout.convert(selected, direction);
+      final replacement = KeyboardLayout.convertForProfile(
+        selected,
+        direction,
+        settings.layoutProfile,
+      );
       _addDebugMessage(
         '3/7 Converted using ${hasArabic ? 'Arabic → US' : 'US → Arabic'} (${replacement.length} chars)',
       );
@@ -523,7 +527,11 @@ class DashboardController extends ChangeNotifier {
     final direction = hasArabic
         ? LayoutDirection.arabicToUs
         : LayoutDirection.usToArabic;
-    final converted = KeyboardLayout.convert(text, direction);
+    final converted = KeyboardLayout.convertForProfile(
+      text,
+      direction,
+      settings.layoutProfile,
+    );
     _testConvertedOutput = converted;
     notifyListeners();
   }
