@@ -45,4 +45,15 @@ void main() {
     expect(buffer.value, 'لام');
     expect(buffer.caretUnitCount, 3);
   });
+
+  test('keeps evaluating after the buffer is full', () {
+    final buffer = TypingBuffer(maxLength: 20);
+    buffer.append('a' * 20);
+    buffer.markEvaluated();
+    expect(buffer.shouldEvaluate(atWordBoundary: false), isFalse);
+
+    buffer.append('b');
+    expect(buffer.length, 20);
+    expect(buffer.shouldEvaluate(atWordBoundary: false), isTrue);
+  });
 }

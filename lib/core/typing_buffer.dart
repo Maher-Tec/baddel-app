@@ -35,6 +35,11 @@ class TypingBuffer {
       }
       _caretUnits.removeRange(0, removedCount);
       _value = _value.substring(removedLength);
+      // The evaluated part moves left with the text. Without this, a full
+      // buffer never grows past the last evaluated length again.
+      _lastEvaluatedLength = _lastEvaluatedLength > removedLength
+          ? _lastEvaluatedLength - removedLength
+          : 0;
     }
   }
 
