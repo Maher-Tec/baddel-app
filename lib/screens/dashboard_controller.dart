@@ -169,7 +169,10 @@ class DashboardController extends ChangeNotifier {
     if (_debugMessages.length > 100) _debugMessages.removeAt(0);
   }
 
+  /// Traces contain typed text, so they are kept only while the user has
+  /// developer mode on, and only for apps where detection is enabled.
   void _trace(String message) {
+    if (!settings.developerModeEnabled) return;
     final stamp = DateTime.now().toIso8601String().substring(11, 23);
     _addDebugMessage('[trace $stamp] $message');
   }
@@ -192,14 +195,6 @@ class DashboardController extends ChangeNotifier {
   }
 
   void _processTypingEvent(KeyboardHookEvent event) {
-    _trace(
-      'hook keyDown=${event.keyDown} injected=${event.injected} '
-      'vk=${event.virtualKey} scan=${event.scanCode} flags=${event.flags} '
-      'mods=ctrl:${event.controlDown},alt:${event.altDown},shift:${event.shiftDown} '
-      'hwnd=${event.foregroundWindow} app="${event.processName}" '
-      'bufferBefore="${_typingBuffer.value}" len=${_typingBuffer.length} '
-      'paused=$_detectionPaused activeWarning=${_lastDetection != null}',
-    );
     if (!event.keyDown || event.injected || _detectionPaused) return;
 
     if (_typingWindow != event.foregroundWindow) {
@@ -215,9 +210,16 @@ class DashboardController extends ChangeNotifier {
       }
     }
     if (!settings.isDetectionEnabled(event.processName)) {
-      _trace('ignored: detection disabled for app "${event.processName}"');
       return;
     }
+    _trace(
+      'hook keyDown=${event.keyDown} injected=${event.injected} '
+      'vk=${event.virtualKey} scan=${event.scanCode} flags=${event.flags} '
+      'mods=ctrl:${event.controlDown},alt:${event.altDown},shift:${event.shiftDown} '
+      'hwnd=${event.foregroundWindow} app="${event.processName}" '
+      'bufferBefore="${_typingBuffer.value}" len=${_typingBuffer.length} '
+      'paused=$_detectionPaused activeWarning=${_lastDetection != null}',
+    );
     if (KeyboardEventDecoder.resetsBuffer(event)) {
       _trace('buffer reset key detected');
       _invalidateActiveWarning();

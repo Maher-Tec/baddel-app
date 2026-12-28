@@ -73,6 +73,7 @@ Add any other app from the dashboard. Password managers and remote desktop apps 
 
 - All detection runs **locally, in memory** — nothing is ever uploaded.
 - Baddel does **not** store the text it analyzes or corrects.
+- The debug log is off unless you turn on developer mode. It is kept in memory only, and never includes keys typed in apps where detection is disabled.
 - The optional feedback log stores only: which action you took (fix/dismiss), the app name, and a timestamp — never the text itself. Entries older than 90 days are deleted automatically.
 - The only network call Baddel makes is a silent check against the public GitHub release manifest to see if a newer version exists.
 
