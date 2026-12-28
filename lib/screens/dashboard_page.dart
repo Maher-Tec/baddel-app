@@ -7,12 +7,14 @@ import 'package:window_manager/window_manager.dart';
 
 import '../core/keyboard_layout.dart';
 import '../core/personality.dart';
+import '../core/update_checker.dart';
 import '../settings/app_settings.dart';
 import '../widgets/layout_profile_selector.dart';
 import 'dashboard_controller.dart';
 import '../widgets/dashboard/about_baddel_dialog.dart';
 import '../widgets/dashboard/add_custom_app_dialog.dart';
 import '../widgets/dashboard/app_setting_row.dart';
+import '../widgets/dashboard/app_version_footer.dart';
 import '../widgets/dashboard/conversion_preview.dart';
 import '../widgets/dashboard/dashboard_bottom_nav.dart';
 import '../widgets/dashboard/dashboard_rail.dart';
@@ -47,6 +49,7 @@ class HookTestPage extends StatefulWidget {
 class _HookTestPageState extends State<HookTestPage>
     with TrayListener, WindowListener {
   late final DashboardController _controller;
+  UpdateInfo? _update;
   int _selectedSection = 0;
 
   @override
@@ -65,7 +68,13 @@ class _HookTestPageState extends State<HookTestPage>
       windowManager.addListener(this);
 
       unawaited(_controller.initializeDesktopShell());
+      unawaited(_checkForUpdate());
     }
+  }
+
+  Future<void> _checkForUpdate() async {
+    final update = await const UpdateChecker().check();
+    if (update != null && mounted) setState(() => _update = update);
   }
 
   void _onControllerChanged() {
@@ -891,12 +900,7 @@ class _HookTestPageState extends State<HookTestPage>
                   ),
                 ],
                 const SizedBox(height: 24),
-                const Center(
-                  child: Text(
-                    'Baddel! v1.2.0  •  Built with care in Tunisia 🇹🇳',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF829AB1)),
-                  ),
-                ),
+                Center(child: AppVersionFooter(update: _update)),
               ],
             ),
           ),
@@ -2213,14 +2217,10 @@ class _HookTestPageState extends State<HookTestPage>
                     ),
                   ),
                 const SizedBox(height: 36),
-                const Center(
-                  child: Text(
-                    'Baddel! v1.2.0 • Designed & Developed with ❤️ by Maher Ahmed',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: Color(0xFF94A3B8),
-                      fontWeight: FontWeight.w600,
-                    ),
+                Center(
+                  child: AppVersionFooter(
+                    update: _update,
+                    tagline: 'Designed & Developed with ❤️ by Maher Ahmed',
                   ),
                 ),
                 const SizedBox(height: 16),

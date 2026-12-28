@@ -159,7 +159,7 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-Remember to update [`version.json`](version.json) and the `version:` field in `pubspec.yaml` to match before tagging — the app's in-app update check reads `version.json` from `master`.
+Remember to update [`version.json`](version.json), the `version:` field in `pubspec.yaml` and `lib/core/app_version.dart` to match before tagging (a test checks this) — the app's in-app update check reads `version.json` from `master`.
 
 ## License
 
