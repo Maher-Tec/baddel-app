@@ -119,4 +119,46 @@ void main() {
     expect(result!.shouldWarn, isFalse);
     expect(result.reason, contains('Arabizi'));
   });
+
+  group('everyday Arabic typed while the English layout is active', () {
+    for (final phrase in const [
+      'كيف حالك اليوم',
+      'السلام عليكم ورحمة الله',
+      'صباح الخير صديقي',
+      'شكرا جدا',
+      'موعد العمل الجديد يوم الاثنين',
+      'عندي مشكلة في هاتفي',
+      'نحب نخرج معاك غدوة',
+      'علاش ما جيتش اليوم',
+    ]) {
+      test(phrase, () {
+        final typed = KeyboardLayout.convert(
+          phrase,
+          LayoutDirection.arabicToUs,
+        );
+        final result = detector.detect(typed);
+        expect(result!.shouldWarn, isTrue);
+        expect(result.suggestion, phrase);
+      });
+    }
+  });
+
+  test('does not warn on everyday English, French, Arabizi or code', () {
+    for (final phrase in const [
+      'i will send you the file tomorrow',
+      'can you call me later',
+      'high',
+      'hub',
+      'huit',
+      'il',
+      'bonjour comment allez vous',
+      'merci beaucoup pour votre aide',
+      'je ne sais pas',
+      'chbik winek tawa',
+      'git push origin master',
+      'final value equals null',
+    ]) {
+      expect(detector.detect(phrase)!.shouldWarn, isFalse, reason: phrase);
+    }
+  });
 }

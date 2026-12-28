@@ -48,6 +48,11 @@ class DetectionEngine {
   // misses (see _score) — never let either case score below this.
   static const double _clearPhraseFloor = 0.84;
 
+  // Arabic phrase gate (_scoreArabic): how many exact words, and what share
+  // of the phrase, must be known.
+  static const int _arabicPhraseMinKnownWords = 2;
+  static const double _arabicPhraseKnownRatio = 0.5;
+
   // _looksLikeEnglishWord: a word needs at least one vowel but not an
   // implausibly vowel-heavy ratio, and no implausible run of consonants, to
   // look like real English.
@@ -110,28 +115,134 @@ class DetectionEngine {
     'your',
   };
 
+  /// Common Arabic and Tunisian words, written with a bare alef (see
+  /// [_bareAlef]) and without the article.
   static const Set<String> _arabicWords = {
-    'أنا',
+    'ابي',
     'اختبار',
+    'اختي',
+    'اخي',
+    'اذا',
+    'اريد',
+    'اسم',
+    'اسمك',
+    'اسمي',
+    'اعرف',
     'اكتب',
-    'اللغة',
+    'اكثر',
+    'الان',
+    'التي',
+    'الحمد',
+    'الذي',
     'السلام',
     'العربية',
+    'الله',
+    'الى',
+    'اليوم',
+    'امس',
+    'امي',
+    'انا',
+    'انت',
+    'انتم',
+    'ايضا',
+    'اين',
+    'باهي',
+    'برشا',
+    'بركاته',
+    'برنامج',
+    'بعد',
+    'بعض',
+    'بيت',
+    'تحب',
+    'تريد',
+    'توا',
+    'جامعة',
+    'جدا',
+    'جديد',
+    'جميل',
+    'جواب',
+    'جيد',
+    'حاسوب',
+    'حال',
+    'حالك',
+    'حتى',
+    'خير',
+    'رحمة',
+    'رسالة',
+    'سؤال',
+    'سلام',
+    'سهلا',
+    'شاء',
+    'شكرا',
+    'شنوة',
+    'شيء',
+    'صباح',
+    'صديق',
+    'صديقي',
+    'عفوا',
+    'علاش',
     'على',
+    'عليك',
+    'عليكم',
+    'عمل',
+    'عند',
+    'عندك',
+    'عندي',
+    'غدا',
+    'غدوة',
+    'فقط',
     'في',
+    'قبل',
+    'كان',
+    'كانت',
+    'كبير',
+    'كتاب',
+    'كل',
     'كلمة',
+    'كيف',
+    'كيفاش',
+    'لاباس',
+    'لان',
     'لغة',
+    'لكن',
+    'لله',
+    'لماذا',
     'لوحة',
+    'ليس',
+    'ماذا',
+    'متى',
+    'مدرسة',
     'مرحبا',
+    'مساء',
+    'مشكلة',
+    'مع',
+    'معاك',
     'مفاتيح',
+    'ممكن',
     'من',
+    'موش',
+    'موعد',
+    'ناس',
+    'نحب',
+    'نحن',
     'نسي',
     'نسيت',
+    'نعم',
+    'هاتف',
     'هذا',
     'هذه',
+    'هل',
+    'هنا',
+    'هناك',
     'هو',
     'هي',
+    'وقت',
+    'وين',
     'يا',
+    'يعني',
+    'يكون',
+    'يمكن',
+    'يوم',
   };
 
   static const Set<String> _englishBigrams = {
@@ -312,11 +423,46 @@ class DetectionEngine {
   double _scoreArabic(String text) {
     final words = RegExp(
       r'[\u0600-\u06ff]+',
-    ).allMatches(text).map((match) => match.group(0)!).toList();
-    return _score(words, {
-      ..._arabicWords,
-      ..._shortArabicWords,
-    }, _arabicBigrams);
+    ).allMatches(text).map((match) => _arabicStem(match.group(0)!)).toList();
+    // One short Latin word can be a single letter away from an Arabic one
+    // ("hub", "huit"), so a word on its own must match exactly.
+    if (words.length == 1 && !_arabicDictionary.contains(words.single)) {
+      return 0;
+    }
+    final score = _score(words, _arabicDictionary, _arabicBigrams);
+    // Latin text turned into Arabic letters almost never contains two real
+    // Arabic words, so half a phrase of known words is already clear.
+    final knownWords = words.where(_arabicDictionary.contains).length;
+    final isClearPhrase =
+        knownWords >= _arabicPhraseMinKnownWords &&
+        knownWords / words.length >= _arabicPhraseKnownRatio;
+    return isClearPhrase && score < _clearPhraseFloor
+        ? _clearPhraseFloor
+        : score;
+  }
+
+  static final Set<String> _arabicDictionary = {
+    ..._arabicWords,
+    ..._shortArabicWords,
+  };
+
+  /// People type "انا" and "أنا" for the same word, so compare the bare form.
+  static String _bareAlef(String word) =>
+      word.replaceAll(RegExp('[\u0623\u0625\u0622]'), '\u0627');
+
+  /// Removes a leading "and" (و) and the article (ال) when what remains is a
+  /// known word, so "والوقت" is recognised through "وقت".
+  static String _arabicStem(String word) {
+    final bare = _bareAlef(word);
+    for (final prefix in const ['', '\u0648', '\u0627\u0644', '\u0648\u0627\u0644']) {
+      if (!bare.startsWith(prefix)) continue;
+      final stem = bare.substring(prefix.length);
+      if ((prefix.isEmpty || stem.length >= 3) &&
+          _arabicDictionary.contains(stem)) {
+        return stem;
+      }
+    }
+    return bare;
   }
 
   double _score(
@@ -407,7 +553,11 @@ class DetectionEngine {
   bool _looksLikeTunisianArabizi(String text) {
     final lower = text.toLowerCase();
     if (RegExp(r'[3579]').hasMatch(lower)) return true;
-    final words = RegExp(r'[a-z]+').allMatches(lower).map((m) => m.group(0)!);
+    // Split on spaces, not on every non-letter: in "w]drd" (صديقي) the "w" is
+    // part of a mistyped word, not the Arabizi word "w".
+    final words = lower
+        .split(RegExp(r'\s+'))
+        .map((word) => word.replaceAll(RegExp(r'[.,!?]+$'), ''));
     const markers = {
       'w',
       'ya',

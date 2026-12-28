@@ -29,9 +29,9 @@
 
 ## What is Baddel?
 
-Everyone who types in more than one language on the same keyboard knows this moment: you start typing, look up, and see `ndrf hgd` instead of `مرحبا` — because your keyboard was still set to the wrong language. Baddel watches for exactly that pattern and offers a one-click fix, entirely on your own machine.
+Everyone who types in more than one language on the same keyboard knows this moment: you start typing, look up, and see `lvpfh` instead of `مرحبا` — because your keyboard was still set to the wrong language. Baddel watches for exactly that pattern and offers a one-click fix, entirely on your own machine.
 
-**Example:** you meant to type `مرحبا` in Arabic, but your Windows keyboard layout was still set to English, so what actually landed on screen was `ndrf`. Baddel recognizes that `ndrf` is what `مرحبا` looks like when typed on the wrong layout, pops up a small correction popup, and replaces it for you with one click (or `Ctrl+Alt+B`) — no need to select the text, switch layout, and retype it yourself.
+**Example:** you meant to type `مرحبا` in Arabic, but your Windows keyboard layout was still set to English, so what actually landed on screen was `lvpfh`. Baddel recognizes that `lvpfh` is what `مرحبا` looks like when typed on the wrong layout, pops up a small correction popup, and replaces it for you with one click (or `Ctrl+Alt+B`) — no need to select the text, switch layout, and retype it yourself.
 
 Baddel currently detects mismatches between **English (US QWERTY)** and **Arabic** layouts, with light support for Tunisian Arabizi (`3lech`, `ma5demch`, …) so it doesn't wrongly flag that as a mistake.
 
