@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'app_version.dart';
+
 class UpdateInfo {
   const UpdateInfo({required this.version, required this.url});
 
@@ -9,7 +11,7 @@ class UpdateInfo {
 }
 
 class UpdateChecker {
-  const UpdateChecker({this.currentVersion = '1.1.0'});
+  const UpdateChecker({this.currentVersion = appVersion});
 
   static const manifestUrl =
       'https://raw.githubusercontent.com/Maher-Tec/baddel-app/master/version.json';
