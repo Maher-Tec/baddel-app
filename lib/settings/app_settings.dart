@@ -106,6 +106,10 @@ class AppSettings extends ChangeNotifier {
     'keepass.exe',
     'keepassxc.exe',
     'lastpass.exe',
+    'dashlane.exe',
+    'enpass.exe',
+    'nordpass.exe',
+    'protonpass.exe',
   };
 
   static const _onboardingKey = 'onboarding_complete';
