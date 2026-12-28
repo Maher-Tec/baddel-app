@@ -30,4 +30,8 @@ void main() {
     );
     expect(KeyboardEventDecoder.resetsBuffer(event(0x41)), isFalse);
   });
+
+  test('decodes the thal key', () {
+    expect(KeyboardEventDecoder.decode(event(0xC0)), '`');
+  });
 }

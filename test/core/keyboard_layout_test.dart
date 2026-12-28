@@ -22,6 +22,13 @@ void main() {
       );
     });
 
+    test('converts the thal key in both directions', () {
+      const typed = 'ih`h'; // هاذا
+      const arabic = '\u0647\u0627\u0630\u0627';
+      expect(KeyboardLayout.convert(typed, LayoutDirection.usToArabic), arabic);
+      expect(KeyboardLayout.convert(arabic, LayoutDirection.arabicToUs), typed);
+    });
+
     test('prefers the multi-character reverse mapping', () {
       expect(
         KeyboardLayout.convert(
