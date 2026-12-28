@@ -85,15 +85,15 @@ class KeyboardLayout {
 
   static String convert(String input, LayoutDirection direction) {
     return switch (direction) {
-      LayoutDirection.usToArabic => _convertUsToArabic(input),
-      LayoutDirection.arabicToUs => _convertArabicToUs(input),
+      LayoutDirection.usToArabic => _convertUsToArabic(input, usToArabic),
+      LayoutDirection.arabicToUs => _convertArabicToUs(input, arabicToUs),
     };
   }
 
   /// Converts text using the selected physical keyboard profile.
   ///
-  /// AZERTY is normalized through the US physical-key representation, which
-  /// lets the existing Arabic 101 map remain the single source of truth.
+  /// The AZERTY maps are derived from the US ones by key position, which lets
+  /// the existing Arabic 101 map remain the single source of truth.
   static String convertForProfile(
     String input,
     LayoutDirection direction,
@@ -105,8 +105,8 @@ class KeyboardLayout {
     }
     if (profile == KeyboardLayoutProfile.frenchAzerty) {
       return direction == LayoutDirection.usToArabic
-          ? convert(_azertyToQwerty(input), direction)
-          : _qwertyToAzerty(convert(input, direction));
+          ? _convertUsToArabic(input, _azertyToArabic)
+          : _convertArabicToUs(input, _arabicToAzerty);
     }
     return direction == LayoutDirection.usToArabic
         ? _phoneticToArabic(input)
@@ -132,33 +132,34 @@ class KeyboardLayout {
     return input.split('').map((character) => reverse[character] ?? character).join();
   }
 
-  static const Map<String, String> _azertyToQwertyMap = {
-    'a': 'q', 'z': 'w', 'q': 'a', 'w': 'z',
-    'A': 'Q', 'Z': 'W', 'Q': 'A', 'W': 'Z',
+  /// The character a French AZERTY keyboard types on each key whose US
+  /// character is different. Keys that are not listed are the same on both.
+  static const Map<String, String> _usKeyToAzerty = {
+    'q': 'a', 'w': 'z', 'a': 'q', 'z': 'w',
+    ';': 'm', 'm': ',', ',': ';', '.': ':', '/': '!',
+    "'": '\u00f9', '[': '^', ']': r'$',
   };
 
-  static String _azertyToQwerty(String input) => input
-      .split('')
-      .map((character) => _azertyToQwertyMap[character] ?? character)
-      .join();
+  static final Map<String, String> _azertyToArabic = {
+    for (final entry in usToArabic.entries)
+      _usKeyToAzerty[entry.key] ?? entry.key: entry.value,
+  };
 
-  static String _qwertyToAzerty(String input) => input.split('').map((character) {
-        for (final entry in _azertyToQwertyMap.entries) {
-          if (entry.value == character) return entry.key;
-        }
-        return character;
-      }).join();
+  static final Map<String, String> _arabicToAzerty = {
+    for (final entry in arabicToUs.entries)
+      entry.key: _usKeyToAzerty[entry.value] ?? entry.value,
+  };
 
-  static String _convertUsToArabic(String input) {
+  static String _convertUsToArabic(String input, Map<String, String> map) {
     final output = StringBuffer();
     for (final character in input.split('')) {
-      final mapped = usToArabic[character.toLowerCase()];
+      final mapped = map[character.toLowerCase()];
       output.write(mapped ?? character);
     }
     return output.toString();
   }
 
-  static String _convertArabicToUs(String input) {
+  static String _convertArabicToUs(String input, Map<String, String> map) {
     final output = StringBuffer();
     var index = 0;
     while (index < input.length) {
@@ -167,7 +168,7 @@ class KeyboardLayout {
           : null;
       final twoCharacterMapping = twoCharacters == null
           ? null
-          : arabicToUs[twoCharacters];
+          : map[twoCharacters];
       if (twoCharacterMapping != null) {
         output.write(twoCharacterMapping);
         index += 2;
@@ -175,7 +176,7 @@ class KeyboardLayout {
       }
 
       final character = input[index];
-      output.write(arabicToUs[character] ?? character);
+      output.write(map[character] ?? character);
       index++;
     }
     return output.toString();

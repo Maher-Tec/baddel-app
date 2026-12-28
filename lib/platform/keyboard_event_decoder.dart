@@ -40,11 +40,27 @@ class KeyboardEventDecoder {
       return null;
     }
 
+    if (event.languageId == _frenchFrance) {
+      final french = _azertyPunctuation[event.virtualKey];
+      if (french != null) return french;
+    }
     final key = _usKey(event.virtualKey);
     if (key == null) return null;
     if (!_isArabicLanguage(event.languageId)) return key;
     return KeyboardLayout.convert(key, LayoutDirection.usToArabic);
   }
+
+  static const int _frenchFrance = 0x040c;
+
+  /// Punctuation keys whose virtual key code types a different character on
+  /// French AZERTY than on US QWERTY.
+  static const Map<int, String> _azertyPunctuation = {
+    0xBA: r'$',
+    0xBE: ';',
+    0xBF: ':',
+    0xC0: '\u00f9',
+    0xDF: '!',
+  };
 
   static bool _isArabicLanguage(int languageId) =>
       (languageId & 0x03ff) == 0x01;

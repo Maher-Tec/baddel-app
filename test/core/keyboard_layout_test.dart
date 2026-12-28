@@ -66,6 +66,40 @@ void main() {
       );
     });
 
+    test('maps the AZERTY M and punctuation keys by position', () {
+      const profile = KeyboardLayoutProfile.frenchAzerty;
+      // M sits where US has ";", and the comma sits where US has "M".
+      expect(
+        KeyboardLayout.convertForProfile('m', LayoutDirection.usToArabic, profile),
+        '\u0643',
+      );
+      expect(
+        KeyboardLayout.convertForProfile(';', LayoutDirection.usToArabic, profile),
+        '\u0648',
+      );
+      const phrase = 'comment allez vous mon ami';
+      final typed = KeyboardLayout.convertForProfile(
+        phrase,
+        LayoutDirection.usToArabic,
+        profile,
+      );
+      expect(
+        KeyboardLayout.convertForProfile(typed, LayoutDirection.arabicToUs, profile),
+        phrase,
+      );
+    });
+
+    test('leaves real punctuation alone when converting to AZERTY', () {
+      expect(
+        KeyboardLayout.convertForProfile(
+          '\u0636.',
+          LayoutDirection.arabicToUs,
+          KeyboardLayoutProfile.frenchAzerty,
+        ),
+        'a.',
+      );
+    });
+
     test('supports Arabic phonetic conversion', () {
       expect(
         KeyboardLayout.convertForProfile('salam', LayoutDirection.usToArabic, KeyboardLayoutProfile.arabicPhonetic),
