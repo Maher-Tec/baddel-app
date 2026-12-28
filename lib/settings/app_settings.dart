@@ -200,51 +200,25 @@ class AppSettings extends ChangeNotifier {
     developerModeEnabled: developerModeEnabled,
   );
 
-  static String _stripExe(String lowercased) =>
-      lowercased.replaceAll('.exe', '');
-
-  /// Whether [otherRaw] (a process name as stored elsewhere, already
-  /// lowercase but not `.exe`-stripped) refers to the same process as
-  /// [normalized]/[normalizedBase] (the candidate, trimmed+lowercased, with
-  /// and without its `.exe` suffix) — exact match, or a base-name substring
-  /// match in either direction.
-  static bool _matchesProcess(
-    String normalized,
-    String normalizedBase,
-    String otherRaw,
-  ) {
-    final otherBase = _stripExe(otherRaw);
-    return otherRaw == normalized ||
-        (otherBase.isNotEmpty && normalized.contains(otherBase)) ||
-        (normalizedBase.isNotEmpty && otherRaw.contains(normalizedBase));
+  /// Lowercase executable name without `.exe`, so `Chrome.exe` and `chrome`
+  /// are the same app but `notepad.exe` and `notepad++.exe` are not.
+  static String _appKey(String processName) {
+    final name = processName.trim().toLowerCase();
+    return name.endsWith('.exe') ? name.substring(0, name.length - 4) : name;
   }
 
-  bool isTargetApp(String processName) {
-    final normalized = processName.toLowerCase().trim();
-    if (normalized.isEmpty) return false;
-    final normalizedBase = _stripExe(normalized);
-
-    return allTargetApps.any(
-      (app) => _matchesProcess(
-        normalized,
-        normalizedBase,
-        app.processName.toLowerCase(),
-      ),
-    );
+  static bool _containsApp(Iterable<String> processNames, String processName) {
+    final key = _appKey(processName);
+    return key.isNotEmpty && processNames.any((name) => _appKey(name) == key);
   }
 
-  bool isDetectionEnabled(String processName) {
-    final normalized = processName.toLowerCase().trim();
-    if (_detectionPaused || sensitiveProcesses.contains(normalized)) {
-      return false;
-    }
-    final normalizedBase = _stripExe(normalized);
+  bool isTargetApp(String processName) =>
+      _containsApp(allTargetApps.map((app) => app.processName), processName);
 
-    return _detectionEnabledApps.any(
-      (enabledApp) =>
-          _matchesProcess(normalized, normalizedBase, enabledApp),
-    );
-  }
+  bool isDetectionEnabled(String processName) =>
+      !_detectionPaused &&
+      !_containsApp(sensitiveProcesses, processName) &&
+      _containsApp(_detectionEnabledApps, processName);
 
   Future<void> completeOnboarding() async {
     _onboardingComplete = true;

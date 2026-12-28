@@ -23,6 +23,28 @@ void main() {
       expect(settings.isDetectionEnabled('mstsc.exe'), isFalse);
     });
 
+    test('does not watch apps that only share part of a name', () {
+      final settings = AppSettings.inMemory(
+        detectionEnabledApps: {'notepad.exe', 'code.exe'},
+      );
+
+      expect(settings.isDetectionEnabled('notepad++.exe'), isFalse);
+      expect(settings.isDetectionEnabled('opencode.exe'), isFalse);
+      expect(settings.isDetectionEnabled('note.exe'), isFalse);
+      expect(settings.isDetectionEnabled(''), isFalse);
+      expect(settings.isTargetApp('notepad++.exe'), isFalse);
+      expect(settings.isDetectionEnabled('Notepad.EXE'), isTrue);
+      expect(settings.isDetectionEnabled('notepad'), isTrue);
+    });
+
+    test('excludes sensitive applications without the .exe suffix', () {
+      final settings = AppSettings.inMemory(
+        detectionEnabledApps: {'bitwarden'},
+      );
+
+      expect(settings.isDetectionEnabled('bitwarden'), isFalse);
+    });
+
     test('updates an application preference', () async {
       final settings = AppSettings.inMemory();
 
