@@ -67,7 +67,7 @@ Prefer to verify the build yourself first? Every version is built and tested in 
 | VS Code | Manual correction only |
 | Windows Terminal | Manual correction only |
 
-Add any other app from the dashboard. Password managers and remote desktop apps (Bitwarden, 1Password, KeePass, LastPass, `mstsc.exe`) are always excluded and cannot be re-enabled, so Baddel never reads what you type into them.
+Add any other app from the dashboard. Password managers and remote desktop apps (Bitwarden, 1Password, KeePass, LastPass, Dashlane, Enpass, NordPass, Proton Pass, `mstsc.exe`) are always excluded and cannot be re-enabled, so Baddel never reads what you type into them.
 
 ## Privacy
 

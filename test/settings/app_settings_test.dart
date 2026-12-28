@@ -97,6 +97,24 @@ void main() {
       expect(settings.isDetectionEnabled('whatsapp.exe'), isFalse);
     });
 
+    test('excludes every known password manager even when enabled', () {
+      const managers = {
+        '1password.exe',
+        'dashlane.exe',
+        'enpass.exe',
+        'keepass.exe',
+        'keepassxc.exe',
+        'lastpass.exe',
+        'nordpass.exe',
+        'protonpass.exe',
+      };
+      final settings = AppSettings.inMemory(detectionEnabledApps: managers);
+
+      for (final manager in managers) {
+        expect(settings.isDetectionEnabled(manager), isFalse, reason: manager);
+      }
+    });
+
     test('stores the selected keyboard layout profile', () async {
       final settings = AppSettings.inMemory();
 
