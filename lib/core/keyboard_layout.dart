@@ -44,6 +44,7 @@ class KeyboardLayout {
     ',': '\u0648', // و
     '.': '\u0632', // ز
     '/': '\u0638', // ظ
+    '`': '\u0630', // ذ
   };
 
   /// The reverse map is explicit because `b` maps to two Arabic characters.
@@ -81,6 +82,7 @@ class KeyboardLayout {
     '\u0648': ',',
     '\u0632': '.',
     '\u0638': '/',
+    '\u0630': '`',
   };
 
   static String convert(String input, LayoutDirection direction) {

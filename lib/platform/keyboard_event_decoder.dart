@@ -63,6 +63,7 @@ class KeyboardEventDecoder {
       0xBD: '-',
       0xBE: '.',
       0xBF: '/',
+      0xC0: '`',
       0xBB: '=',
       0xDB: '[',
       0xDD: ']',
