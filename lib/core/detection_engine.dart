@@ -119,6 +119,7 @@ class DetectionEngine {
   /// [_bareAlef]) and without the article.
   static const Set<String> _arabicWords = {
     'ابي',
+    'احوالك',
     'اختبار',
     'اختي',
     'اخي',
@@ -146,15 +147,19 @@ class DetectionEngine {
     'انتم',
     'ايضا',
     'اين',
+    'بالسلامة',
     'باهي',
+    'بخير',
     'برشا',
     'بركاته',
     'برنامج',
     'بعد',
     'بعض',
+    'بك',
     'بيت',
     'تحب',
     'تريد',
+    'تصبح',
     'توا',
     'جامعة',
     'جدا',
@@ -167,9 +172,12 @@ class DetectionEngine {
     'حالك',
     'حتى',
     'خير',
+    'ربي',
     'رحمة',
     'رسالة',
+    'زين',
     'سؤال',
+    'سعيد',
     'سلام',
     'سهلا',
     'شاء',
@@ -179,6 +187,8 @@ class DetectionEngine {
     'صباح',
     'صديق',
     'صديقي',
+    'عام',
+    'عسلامة',
     'عفوا',
     'علاش',
     'على',
@@ -188,8 +198,10 @@ class DetectionEngine {
     'عند',
     'عندك',
     'عندي',
+    'عيد',
     'غدا',
     'غدوة',
+    'فضلك',
     'فقط',
     'في',
     'قبل',
@@ -210,6 +222,7 @@ class DetectionEngine {
     'لوحة',
     'ليس',
     'ماذا',
+    'مبروك',
     'متى',
     'مدرسة',
     'مرحبا',
@@ -228,6 +241,7 @@ class DetectionEngine {
     'نسي',
     'نسيت',
     'نعم',
+    'نهارك',
     'هاتف',
     'هذا',
     'هذه',
@@ -239,11 +253,16 @@ class DetectionEngine {
     'وقت',
     'وين',
     'يا',
+    'يعطيك',
     'يعني',
     'يكون',
     'يمكن',
     'يوم',
   };
+
+  /// Arabic words whose keys also spell an everyday Latin word ("high",
+  /// "wpm"). They only count inside a longer phrase, never on their own.
+  static const Set<String> _arabicPhraseOnlyWords = {'اهلا', 'صحة'};
 
   static const Set<String> _englishBigrams = {
     'th',
@@ -429,10 +448,10 @@ class DetectionEngine {
     if (words.length == 1 && !_arabicDictionary.contains(words.single)) {
       return 0;
     }
-    final score = _score(words, _arabicDictionary, _arabicBigrams);
+    final score = _score(words, _arabicPhraseDictionary, _arabicBigrams);
     // Latin text turned into Arabic letters almost never contains two real
     // Arabic words, so half a phrase of known words is already clear.
-    final knownWords = words.where(_arabicDictionary.contains).length;
+    final knownWords = words.where(_arabicPhraseDictionary.contains).length;
     final isClearPhrase =
         knownWords >= _arabicPhraseMinKnownWords &&
         knownWords / words.length >= _arabicPhraseKnownRatio;
@@ -444,6 +463,11 @@ class DetectionEngine {
   static final Set<String> _arabicDictionary = {
     ..._arabicWords,
     ..._shortArabicWords,
+  };
+
+  static final Set<String> _arabicPhraseDictionary = {
+    ..._arabicDictionary,
+    ..._arabicPhraseOnlyWords,
   };
 
   /// People type "انا" and "أنا" for the same word, so compare the bare form.
@@ -458,7 +482,7 @@ class DetectionEngine {
       if (!bare.startsWith(prefix)) continue;
       final stem = bare.substring(prefix.length);
       if ((prefix.isEmpty || stem.length >= 3) &&
-          _arabicDictionary.contains(stem)) {
+          _arabicPhraseDictionary.contains(stem)) {
         return stem;
       }
     }
