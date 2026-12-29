@@ -2,7 +2,7 @@
 ; Inno Setup Script for Baddel! Keyboard Language Helper
 
 #define MyAppName "Baddel!"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "Maher Ahmed"
 #define MyAppURL "https://github.com/Maher-Tec/baddel-app"
 #define MyAppExeName "badeli.exe"
