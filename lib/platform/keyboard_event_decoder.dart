@@ -44,8 +44,12 @@ class KeyboardEventDecoder {
       final french = _azertyPunctuation[event.virtualKey];
       if (french != null) return french;
     }
-    final key = _usKey(event.virtualKey);
-    if (key == null) return null;
+    final plainKey = _usKey(event.virtualKey);
+    if (plainKey == null) return null;
+    // Keep capitals: the correction is only pasted when this text matches the
+    // text in the app exactly, and Shift+H is a different Arabic letter.
+    final isLetter = event.virtualKey >= 0x41 && event.virtualKey <= 0x5A;
+    final key = event.shiftDown && isLetter ? plainKey.toUpperCase() : plainKey;
     if (!_isArabicLanguage(event.languageId)) return key;
     return KeyboardLayout.convert(key, LayoutDirection.usToArabic);
   }

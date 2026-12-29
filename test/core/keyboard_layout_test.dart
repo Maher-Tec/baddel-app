@@ -29,6 +29,28 @@ void main() {
       expect(KeyboardLayout.convert(arabic, LayoutDirection.arabicToUs), typed);
     });
 
+    test('converts the Shift keys for hamza and madda in both directions', () {
+      const pairs = {
+        'Hib': '\u0623\u0647\u0644\u0627', // أهلا
+        'Yk ahx': '\u0625\u0646 \u0634\u0627\u0621', // إن شاء
+        'Nst': '\u0622\u0633\u0641', // آسف
+        'Gk': '\u0644\u0623\u0646', // لأن
+        'Tk': '\u0644\u0625\u0646', // لإن
+        'Bk': '\u0644\u0622\u0646', // لآن
+      };
+      pairs.forEach((typed, arabic) {
+        expect(KeyboardLayout.convert(typed, LayoutDirection.usToArabic), arabic);
+        expect(KeyboardLayout.convert(arabic, LayoutDirection.arabicToUs), typed);
+      });
+    });
+
+    test('ignores capitals that come from Caps Lock', () {
+      expect(
+        KeyboardLayout.convert('HIB', LayoutDirection.usToArabic),
+        '\u0627\u0647\u0644\u0627',
+      );
+    });
+
     test('prefers the multi-character reverse mapping', () {
       expect(
         KeyboardLayout.convert(
