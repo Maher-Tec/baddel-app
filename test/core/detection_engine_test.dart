@@ -130,6 +130,11 @@ void main() {
       'عندي مشكلة في هاتفي',
       'نحب نخرج معاك غدوة',
       'علاش ما جيتش اليوم',
+      'اهلا وسهلا بك',
+      'تصبح على خير',
+      'كل عام وانت بخير',
+      'يعطيك الصحة',
+      'من فضلك',
     ]) {
       test(phrase, () {
         final typed = KeyboardLayout.convert(
@@ -148,6 +153,8 @@ void main() {
       'i will send you the file tomorrow',
       'can you call me later',
       'high',
+      'high score',
+      'wpm',
       'hub',
       'huit',
       'il',
