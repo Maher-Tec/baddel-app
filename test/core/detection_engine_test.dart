@@ -135,6 +135,11 @@ void main() {
       'كل عام وانت بخير',
       'يعطيك الصحة',
       'من فضلك',
+      'أهلا بيك',
+      'إن شاء الله',
+      'أنا في الدار',
+      'آسف على التأخير',
+      'أحبك برشا',
     ]) {
       test(phrase, () {
         final typed = KeyboardLayout.convert(
@@ -154,6 +159,10 @@ void main() {
       'can you call me later',
       'high',
       'high score',
+      'Yes',
+      'Thanks',
+      'The new version is here',
+      'Bonjour Nadia',
       'wpm',
       'hub',
       'huit',

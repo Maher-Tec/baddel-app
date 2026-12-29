@@ -45,6 +45,14 @@ class KeyboardLayout {
     '.': '\u0632', // ز
     '/': '\u0638', // ظ
     '`': '\u0630', // ذ
+    // Shift keys. Capital letters that are not listed fall back to the plain
+    // key.
+    'H': '\u0623', // أ
+    'Y': '\u0625', // إ
+    'N': '\u0622', // آ
+    'G': '\u0644\u0623', // لأ
+    'T': '\u0644\u0625', // لإ
+    'B': '\u0644\u0622', // لآ
   };
 
   /// The reverse map is explicit because `b` maps to two Arabic characters.
@@ -83,6 +91,12 @@ class KeyboardLayout {
     '\u0632': '.',
     '\u0638': '/',
     '\u0630': '`',
+    '\u0623': 'H',
+    '\u0625': 'Y',
+    '\u0622': 'N',
+    '\u0644\u0623': 'G',
+    '\u0644\u0625': 'T',
+    '\u0644\u0622': 'B',
   };
 
   static String convert(String input, LayoutDirection direction) {
@@ -153,9 +167,14 @@ class KeyboardLayout {
   };
 
   static String _convertUsToArabic(String input, Map<String, String> map) {
+    // Text without any small letter was typed with Caps Lock, which has no
+    // effect on the Arabic layout. A single capital still means Shift.
+    final letters = RegExp(r'[A-Za-z]').allMatches(input).length;
+    final capsLock = letters > 1 && !RegExp(r'[a-z]').hasMatch(input);
     final output = StringBuffer();
     for (final character in input.split('')) {
-      final mapped = map[character.toLowerCase()];
+      final plain = character.toLowerCase();
+      final mapped = (capsLock ? null : map[character]) ?? map[plain];
       output.write(mapped ?? character);
     }
     return output.toString();
